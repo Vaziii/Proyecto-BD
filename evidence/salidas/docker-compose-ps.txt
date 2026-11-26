@@ -1,0 +1,9 @@
+NAME                                        IMAGE                        COMMAND                  SERVICE            CREATED          STATUS                    PORTS
+ventas-distribuidas-b1-api-1                ventas-distribuidas-b1-api   "uvicorn app.main:ap…"   api                33 minutes ago   Up 33 minutes             127.0.0.1:8000->8000/tcp
+ventas-distribuidas-b1-coordinator-1        citusdata/citus:14.2.0       "docker-entrypoint.s…"   coordinator        33 minutes ago   Up 33 minutes (healthy)   127.0.0.1:55433->5432/tcp
+ventas-distribuidas-b1-pgadmin-1            dpage/pgadmin4:9.11          "/entrypoint.sh"         pgadmin            33 minutes ago   Up 33 minutes             127.0.0.1:5050->80/tcp
+ventas-distribuidas-b1-worker-argentina-1   citusdata/citus:14.2.0       "docker-entrypoint.s…"   worker-argentina   33 minutes ago   Up 33 minutes (healthy)   5432/tcp
+ventas-distribuidas-b1-worker-chile-1       citusdata/citus:14.2.0       "docker-entrypoint.s…"   worker-chile       33 minutes ago   Up 33 minutes (healthy)   5432/tcp
+ventas-distribuidas-b1-worker-colombia-1    citusdata/citus:14.2.0       "docker-entrypoint.s…"   worker-colombia    33 minutes ago   Up 33 minutes (healthy)   5432/tcp
+ventas-distribuidas-b1-worker-ecuador-1     citusdata/citus:14.2.0       "docker-entrypoint.s…"   worker-ecuador     33 minutes ago   Up 29 minutes (healthy)   5432/tcp
+ventas-distribuidas-b1-worker-peru-1        citusdata/citus:14.2.0       "docker-entrypoint.s…"   worker-peru        33 minutes ago   Up 33 minutes (healthy)   5432/tcp

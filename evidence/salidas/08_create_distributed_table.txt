@@ -1,4 +1,0 @@
-create_distributed_table 
---------------------------
- 
-(1 row)

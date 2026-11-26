@@ -1,0 +1,46 @@
+Pager usage is off.
+Workers registrados y activos
+     nodename     | nodeport | isactive | noderole
+------------------+----------+----------+----------
+ worker-argentina |     5432 | t        | primary
+ worker-chile     |     5432 | t        | primary
+ worker-colombia  |     5432 | t        | primary
+ worker-ecuador   |     5432 | t        | primary
+ worker-peru      |     5432 | t        | primary
+(5 rows)
+
+Tipo, columna de distribucion y shards
+  table_name   | citus_table_type | distribution_column | colocation_id | shard_count
+---------------+------------------+---------------------+---------------+-------------
+ stores        | reference        | <none>              |             1 |           1
+ products      | reference        | <none>              |             1 |           1
+ customers     | distributed      | customer_id         |             2 |          32
+ sales         | distributed      | customer_id         |             2 |          32
+ sale_items    | distributed      | customer_id         |             2 |          32
+ sales_nc      | distributed      | customer_id         |             3 |          32
+ sale_items_nc | distributed      | customer_id         |             4 |          32
+(7 rows)
+
+Placements activos por tabla
+ table_name | active_placements | logical_shards | placements_per_shard
+------------+-------------------+----------------+----------------------
+ customers  |                64 |             32 |                 2.00
+ sales      |                64 |             32 |                 2.00
+ sale_items |                64 |             32 |                 2.00
+(3 rows)
+
+Placements activos por worker
+     nodename     | placements
+------------------+------------
+ worker-argentina |         67
+ worker-chile     |         72
+ worker-colombia  |         67
+ worker-ecuador   |         62
+ worker-peru      |         62
+(5 rows)
+
+Conteos de la carga de prueba
+ customers | sales  | sale_items
+-----------+--------+------------
+     50000 | 500000 |    1000000
+(1 row)

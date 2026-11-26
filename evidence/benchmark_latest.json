@@ -1,0 +1,51 @@
+{
+  "created_at_utc": "2026-11-26T16:17:32.834388+00:00",
+  "dataset": {
+    "sales": 500000,
+    "sale_items": 1000000,
+    "customers": 50000,
+    "shards": 32,
+    "workers": 5,
+    "replication_factor": 2
+  },
+  "repeats": 3,
+  "time_unit": "ms",
+  "single_node_local": {
+    "median_ms": 2831.15,
+    "runs_ms": [
+      2898.57,
+      2554.51,
+      2831.15
+    ],
+    "rows_returned": 24
+  },
+  "citus_distributed": {
+    "median_ms": 1463.17,
+    "runs_ms": [
+      1463.17,
+      1542.3,
+      1274.44
+    ],
+    "rows_returned": 24
+  },
+  "join_colocated": {
+    "median_ms": 197.36,
+    "runs_ms": [
+      283.35,
+      197.36,
+      196.4
+    ],
+    "rows_returned": 12
+  },
+  "join_not_colocated": {
+    "median_ms": 9734.76,
+    "runs_ms": [
+      9734.76,
+      9274.61,
+      11092.13
+    ],
+    "rows_returned": 12
+  },
+  "results_match": true,
+  "interpretation": "The timings describe this five-worker cluster with replication factor 2 on one host. They are a local lab result, not a forecast for separate production machines."
+}

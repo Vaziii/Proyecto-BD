@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Citus coordinador",
+      "Group": "Ventas B1",
+      "Host": "coordinator",
+      "Port": 5432,
+      "MaintenanceDB": "ventas",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "PassFile": "/var/lib/pgadmin/.pgpass"
+    }
+  }
+}

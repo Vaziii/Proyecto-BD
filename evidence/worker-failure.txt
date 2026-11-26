@@ -1,0 +1,56 @@
+Prueba de disponibilidad con replica 2026-11-26 11:18:54
+
+PSQL> SELECT min(n) AS min_active_placements FROM (SELECT count(*) FILTER (WHERE p.shardstate=1 AND n.isactive) AS n FROM pg_dist_shard s LEFT JOIN pg_dist_placement p USING (shardid) LEFT JOIN pg_dist_node n USING (groupid) WHERE s.logicalrelid='sales'::regclass GROUP BY s.shardid) q;
+ min_active_placements
+-----------------------
+                     2
+(1 row)
+
+
+PSQL> SELECT count(DISTINCT shardid) AS sales_shards FROM pg_dist_shard WHERE logicalrelid='sales'::regclass;
+ sales_shards
+--------------
+           32
+(1 row)
+
+
+Docker stop worker-ecuador (sin modificar metadatos Citus)
+ Container ventas-distribuidas-b1-worker-ecuador-1 Stopping
+ Container ventas-distribuidas-b1-worker-ecuador-1 Stopped
+
+PSQL> SELECT count(*) AS sales_during_worker_failure FROM sales;
+WARNING:  connection to the remote node postgres@worker-ecuador:5432 failed with the following error: could not translate host name "worker-ecuador" to address: Name or service not known
+ sales_during_worker_failure
+-----------------------------
+                      500000
+(1 row)
+
+
+PSQL> SELECT count(*) AS distributed_join_rows FROM sales s JOIN sale_items i ON i.customer_id=s.customer_id AND i.sale_id=s.sale_id;
+WARNING:  connection to the remote node postgres@worker-ecuador:5432 failed with the following error: could not translate host name "worker-ecuador" to address: Name or service not known
+ distributed_join_rows
+-----------------------
+               1000000
+(1 row)
+
+
+Docker start worker-ecuador
+ Container ventas-distribuidas-b1-worker-ecuador-1 Starting
+ Container ventas-distribuidas-b1-worker-ecuador-1 Started
+
+PSQL> SELECT nodename, isactive FROM pg_dist_node WHERE nodeid > 0 ORDER BY nodename;
+     nodename     | isactive
+------------------+----------
+ worker-argentina | t
+ worker-chile     | t
+ worker-colombia  | t
+ worker-ecuador   | t
+ worker-peru      | t
+(5 rows)
+
+
+PSQL> SELECT count(*) AS sales_after_recovery FROM sales;
+ sales_after_recovery
+----------------------
+               500000
+(1 row)

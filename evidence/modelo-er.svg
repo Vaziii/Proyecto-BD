@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="860" viewBox="0 0 1536 860">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#8aa883"/></marker>
+    <style>
+      .bg{fill:#101815}.card{fill:#18231e;stroke:#456052;stroke-width:2}.ref{stroke:#86b9a1}.dist{stroke:#a9d56a}.title{font:700 24px 'Segoe UI',Arial;fill:#f3f5f2}.sub{font:15px 'Segoe UI',Arial;fill:#8eab99}.field{font:17px 'Segoe UI',Arial;fill:#e6ede7}.key{font-weight:700;fill:#a9d56a}.link{fill:none;stroke:#8aa883;stroke-width:3;marker-end:url(#arrow)}.label{font:15px 'Segoe UI',Arial;fill:#b9ccb9}.foot{font:16px 'Segoe UI',Arial;fill:#b7c6bb}
+    </style>
+  </defs>
+  <rect class="bg" width="1536" height="860" rx="24"/>
+  <text x="72" y="66" class="title" style="font-size:32px">Modelo entidad-relación · Ventas B1</text>
+  <text x="72" y="98" class="sub">Ventas de supermercado · datos de referencia y tablas distribuidas por customer_id</text>
+  <path class="link" d="M382 274 C475 274 500 274 580 274"/><text x="451" y="255" class="label">1 : N</text>
+  <path class="link" d="M382 330 C470 420 490 526 580 526"/><text x="445" y="446" class="label">1 : N</text>
+  <path class="link" d="M836 285 C895 285 910 378 968 396"/><text x="886" y="326" class="label">1 : N</text>
+  <path class="link" d="M1215 270 C1155 348 1123 480 1114 526"/><text x="1166" y="415" class="label">1 : N</text>
+  <path class="link" d="M836 526 C885 526 910 526 968 526"/><text x="880" y="507" class="label">1 : N</text>
+  <g transform="translate(72 176)"><rect class="card ref" width="310" height="228" rx="18"/><text class="title" x="24" y="42">STORES · referencia</text><text class="field" x="24" y="86"><tspan class="key">PK</tspan><tspan> store_id</tspan></text><text class="field" x="24" y="122">store_name</text><text class="field" x="24" y="158">city</text><text class="field" x="24" y="194">zone</text></g>
+  <g transform="translate(580 176)"><rect class="card dist" width="310" height="228" rx="18"/><text class="title" x="24" y="42">CUSTOMERS · hash</text><text class="field" x="24" y="86"><tspan class="key">PK</tspan><tspan> customer_id</tspan></text><text class="field" x="24" y="122">full_name · segment</text><text class="field" x="24" y="158"><tspan class="key">FK lógica</tspan><tspan> store_id</tspan></text><text class="field" x="24" y="194">created_at</text></g>
+  <g transform="translate(968 176)"><rect class="card ref" width="330" height="228" rx="18"/><text class="title" x="24" y="42">PRODUCTS · referencia</text><text class="field" x="24" y="86"><tspan class="key">PK</tspan><tspan> product_id</tspan></text><text class="field" x="24" y="122">product_name · category</text><text class="field" x="24" y="158">unit_price</text><text class="sub" x="24" y="196">replicada en los workers</text></g>
+  <g transform="translate(580 458)"><rect class="card dist" width="310" height="228" rx="18"/><text class="title" x="24" y="42">SALES · hash</text><text class="field" x="24" y="86"><tspan class="key">PK</tspan><tspan> customer_id + sale_id</tspan></text><text class="field" x="24" y="122"><tspan class="key">FK lógica</tspan><tspan> customer_id</tspan></text><text class="field" x="24" y="158">store_id · sold_at</text><text class="field" x="24" y="194">channel</text></g>
+  <g transform="translate(968 458)"><rect class="card dist" width="360" height="228" rx="18"/><text class="title" x="24" y="42">SALE_ITEMS · hash</text><text class="field" x="24" y="86"><tspan class="key">PK</tspan><tspan> customer_id + sale_id + line</tspan></text><text class="field" x="24" y="122"><tspan class="key">FK lógica</tspan><tspan> product_id</tspan></text><text class="field" x="24" y="158">quantity · unit_price</text><text class="sub" x="24" y="194">colocada junto a sales</text></g>
+  <text x="72" y="754" class="foot">Relaciones lógicas; Citus 14 con factor de réplica 2 no admite FKs en tablas distribuidas.</text>
+  <text x="72" y="786" class="foot">La API valida cliente y productos. sales y sale_items comparten customer_id, 32 shards y dos placements.</text>
+</svg>

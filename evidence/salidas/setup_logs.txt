@@ -1,7 +1,0 @@
-setup-1  | coordinator:5432 - accepting connections
-setup-1  | psql:/scripts/01_schema.sql:1: NOTICE:  extension "citus" already exists, skipping
-setup-1  | CREATE EXTENSION
-setup-1  | CREATE TABLE
-setup-1  | CREATE INDEX
-setup-1  | CREATE INDEX
-setup-1  | DO

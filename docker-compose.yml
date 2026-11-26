@@ -1,9 +1,9 @@
-name: ventas-internacionales-citus
+name: ventas-distribuidas-b1
 
 x-postgres-environment: &postgres-environment
   POSTGRES_USER: postgres
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ventas_internacionales_local}
-  POSTGRES_DB: ventas_internacionales
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_.env}
+  POSTGRES_DB: ventas
   POSTGRES_HOST_AUTH_METHOD: trust
 
 x-citus-command: &citus-command
@@ -11,7 +11,9 @@ x-citus-command: &citus-command
   - -c
   - citus.shard_count=32
   - -c
-  - citus.shard_replication_factor=1
+  - citus.shard_replication_factor=2
+  - -c
+  - wal_level=logical
 
 services:
   coordinator:
@@ -24,7 +26,7 @@ services:
       - coordinator-data:/var/lib/postgresql
       - ./db:/scripts:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -40,15 +42,16 @@ services:
         ipv4_address: 172.30.40.10
       lan_argentina:
         ipv4_address: 172.30.50.10
+      cluster_backplane:
+        ipv4_address: 172.30.60.10
 
   worker-ecuador:
     image: citusdata/citus:14.2.0
     environment: *postgres-environment
     command: *citus-command
-    volumes:
-      - worker-ecuador-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+    volumes: [worker-ecuador-data:/var/lib/postgresql]
+    healthcheck: &worker-health
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -56,102 +59,129 @@ services:
     networks:
       lan_ecuador:
         ipv4_address: 172.30.10.20
+      cluster_backplane:
+        ipv4_address: 172.30.60.20
 
   worker-colombia:
     image: citusdata/citus:14.2.0
     environment: *postgres-environment
     command: *citus-command
-    volumes:
-      - worker-colombia-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 10s
+    volumes: [worker-colombia-data:/var/lib/postgresql]
+    healthcheck: *worker-health
     networks:
       lan_colombia:
         ipv4_address: 172.30.20.20
+      cluster_backplane:
+        ipv4_address: 172.30.60.21
 
   worker-peru:
     image: citusdata/citus:14.2.0
     environment: *postgres-environment
     command: *citus-command
-    volumes:
-      - worker-peru-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 10s
+    volumes: [worker-peru-data:/var/lib/postgresql]
+    healthcheck: *worker-health
     networks:
       lan_peru:
         ipv4_address: 172.30.30.20
+      cluster_backplane:
+        ipv4_address: 172.30.60.22
 
   worker-chile:
     image: citusdata/citus:14.2.0
     environment: *postgres-environment
     command: *citus-command
-    volumes:
-      - worker-chile-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 10s
+    volumes: [worker-chile-data:/var/lib/postgresql]
+    healthcheck: *worker-health
     networks:
       lan_chile:
         ipv4_address: 172.30.40.20
+      cluster_backplane:
+        ipv4_address: 172.30.60.23
 
   worker-argentina:
     image: citusdata/citus:14.2.0
     environment: *postgres-environment
     command: *citus-command
-    volumes:
-      - worker-argentina-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 10s
+    volumes: [worker-argentina-data:/var/lib/postgresql]
+    healthcheck: *worker-health
     networks:
       lan_argentina:
         ipv4_address: 172.30.50.20
+      cluster_backplane:
+        ipv4_address: 172.30.60.24
 
   setup:
     image: citusdata/citus:14.2.0
     environment:
       <<: *postgres-environment
-      PGPASSWORD: ${POSTGRES_PASSWORD:-ventas_internacionales_local}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_.env}
     entrypoint: []
     command:
       - /bin/bash
       - -lc
       - >-
-        until pg_isready -h coordinator -U postgres -d ventas_internacionales; do sleep 2; done;
-        psql -h coordinator -U postgres -d ventas_internacionales -v ON_ERROR_STOP=1 -f /scripts/01_schema.sql;
-        psql -h coordinator -U postgres -d ventas_internacionales -v ON_ERROR_STOP=1 -f /scripts/02_register_workers.sql
+        until pg_isready -h coordinator -U postgres -d ventas; do sleep 2; done;
+        psql -h coordinator -U postgres -d ventas -v ON_ERROR_STOP=1 -f /scripts/01_schema.sql
     depends_on:
-      coordinator:
-        condition: service_healthy
-      worker-ecuador:
-        condition: service_healthy
-      worker-colombia:
-        condition: service_healthy
-      worker-peru:
-        condition: service_healthy
-      worker-chile:
-        condition: service_healthy
-      worker-argentina:
-        condition: service_healthy
-    networks:
-      - lan_ecuador
+      coordinator: {condition: service_healthy}
+      worker-ecuador: {condition: service_healthy}
+      worker-colombia: {condition: service_healthy}
+      worker-peru: {condition: service_healthy}
+      worker-chile: {condition: service_healthy}
+      worker-argentina: {condition: service_healthy}
     volumes:
       - ./db:/scripts:ro
+    networks: [lan_ecuador]
     restart: "no"
+
+  api:
+    build: {context: ./api}
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_.env}@coordinator:5432/ventas
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [./evidence:/evidence:ro]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    networks: [lan_ecuador]
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:9.11
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set_PGADMIN_PASSWORD_in_.env}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports: ["127.0.0.1:5050:80"]
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./db/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      coordinator: {condition: service_healthy}
+    networks: [lan_ecuador]
+    restart: unless-stopped
+
+  seed:
+    build: {context: ./api}
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_.env}@coordinator:5432/ventas
+    command: ["python", "-m", "app.seed"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    volumes: [./evidence:/evidence]
+    networks: [lan_ecuador]
+    profiles: [seed]
+
+  benchmark:
+    build: {context: ./api}
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_.env}@coordinator:5432/ventas
+      BENCHMARK_REPEATS: ${BENCHMARK_REPEATS:-3}
+    command: ["python", "-m", "app.benchmark"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    volumes: [./evidence:/evidence]
+    networks: [lan_ecuador]
+    profiles: [benchmark]
 
 networks:
   lan_ecuador:
@@ -179,6 +209,11 @@ networks:
     ipam:
       config:
         - subnet: 172.30.50.0/24
+  cluster_backplane:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.60.0/24
 
 volumes:
   coordinator-data:
@@ -187,3 +222,4 @@ volumes:
   worker-peru-data:
   worker-chile-data:
   worker-argentina-data:
+  pgadmin-data:
