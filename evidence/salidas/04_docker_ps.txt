@@ -1,0 +1,7 @@
+NAMES                                             IMAGE                    STATUS
+ventas-internacionales-citus-worker-peru-1        citusdata/citus:14.2.0   Up 8 seconds (healthy)
+ventas-internacionales-citus-worker-ecuador-1     citusdata/citus:14.2.0   Up 8 seconds (healthy)
+ventas-internacionales-citus-coordinator-1        citusdata/citus:14.2.0   Up 8 seconds (healthy)
+ventas-internacionales-citus-worker-argentina-1   citusdata/citus:14.2.0   Up 8 seconds (healthy)
+ventas-internacionales-citus-worker-chile-1       citusdata/citus:14.2.0   Up 8 seconds (healthy)
+ventas-internacionales-citus-worker-colombia-1    citusdata/citus:14.2.0   Up 8 seconds (healthy)

@@ -1,0 +1,5 @@
+worker-ecuador         worker-ecuador:5432 - accepting connections
+worker-colombia        worker-colombia:5432 - accepting connections
+worker-peru            worker-peru:5432 - accepting connections
+worker-chile           worker-chile:5432 - accepting connections
+worker-argentina       worker-argentina:5432 - accepting connections

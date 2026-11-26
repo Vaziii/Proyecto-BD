@@ -1,0 +1,189 @@
+name: ventas-internacionales-citus
+
+x-postgres-environment: &postgres-environment
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ventas_internacionales_local}
+  POSTGRES_DB: ventas_internacionales
+  POSTGRES_HOST_AUTH_METHOD: trust
+
+x-citus-command: &citus-command
+  - postgres
+  - -c
+  - citus.shard_count=32
+  - -c
+  - citus.shard_replication_factor=1
+
+services:
+  coordinator:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - coordinator-data:/var/lib/postgresql
+      - ./db:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_ecuador:
+        ipv4_address: 172.30.10.10
+      lan_colombia:
+        ipv4_address: 172.30.20.10
+      lan_peru:
+        ipv4_address: 172.30.30.10
+      lan_chile:
+        ipv4_address: 172.30.40.10
+      lan_argentina:
+        ipv4_address: 172.30.50.10
+
+  worker-ecuador:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    volumes:
+      - worker-ecuador-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_ecuador:
+        ipv4_address: 172.30.10.20
+
+  worker-colombia:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    volumes:
+      - worker-colombia-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_colombia:
+        ipv4_address: 172.30.20.20
+
+  worker-peru:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    volumes:
+      - worker-peru-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_peru:
+        ipv4_address: 172.30.30.20
+
+  worker-chile:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    volumes:
+      - worker-chile-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_chile:
+        ipv4_address: 172.30.40.20
+
+  worker-argentina:
+    image: citusdata/citus:14.2.0
+    environment: *postgres-environment
+    command: *citus-command
+    volumes:
+      - worker-argentina-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ventas_internacionales"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    networks:
+      lan_argentina:
+        ipv4_address: 172.30.50.20
+
+  setup:
+    image: citusdata/citus:14.2.0
+    environment:
+      <<: *postgres-environment
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ventas_internacionales_local}
+    entrypoint: []
+    command:
+      - /bin/bash
+      - -lc
+      - >-
+        until pg_isready -h coordinator -U postgres -d ventas_internacionales; do sleep 2; done;
+        psql -h coordinator -U postgres -d ventas_internacionales -v ON_ERROR_STOP=1 -f /scripts/01_schema.sql;
+        psql -h coordinator -U postgres -d ventas_internacionales -v ON_ERROR_STOP=1 -f /scripts/02_register_workers.sql
+    depends_on:
+      coordinator:
+        condition: service_healthy
+      worker-ecuador:
+        condition: service_healthy
+      worker-colombia:
+        condition: service_healthy
+      worker-peru:
+        condition: service_healthy
+      worker-chile:
+        condition: service_healthy
+      worker-argentina:
+        condition: service_healthy
+    networks:
+      - lan_ecuador
+    volumes:
+      - ./db:/scripts:ro
+    restart: "no"
+
+networks:
+  lan_ecuador:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  lan_colombia:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.20.0/24
+  lan_peru:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.30.0/24
+  lan_chile:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.40.0/24
+  lan_argentina:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
+
+volumes:
+  coordinator-data:
+  worker-ecuador-data:
+  worker-colombia-data:
+  worker-peru-data:
+  worker-chile-data:
+  worker-argentina-data:

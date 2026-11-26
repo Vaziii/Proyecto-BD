@@ -1,0 +1,10 @@
++------------------+-----------+
+|    node_name     | node_port |
++------------------+-----------+
+| worker-argentina |      5432 |
+| worker-chile     |      5432 |
+| worker-colombia  |      5432 |
+| worker-ecuador   |      5432 |
+| worker-peru      |      5432 |
++------------------+-----------+
+(5 rows)

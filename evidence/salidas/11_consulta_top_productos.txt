@@ -1,0 +1,10 @@
++----------------------+-------------+-------------------+---------------+
+|       producto       |  categoria  | unidades_vendidas | total_pedidos |
++----------------------+-------------+-------------------+---------------+
+| Laptop Pro 16        | Computo     |              9000 |          2000 |
+| Monitor 4K Ultra     | Pantallas   |              6700 |          1500 |
+| Teclado Mecanico RGB | Perifericos |              5700 |          1500 |
+| Mouse Inalambrico    | Perifericos |              4300 |          1000 |
+| Tablet Studio        | Movil       |              4000 |          1000 |
++----------------------+-------------+-------------------+---------------+
+(5 rows)

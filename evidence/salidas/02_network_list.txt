@@ -1,0 +1,5 @@
+ventas-internacionales-citus_lan_argentina	bridge
+ventas-internacionales-citus_lan_chile	bridge
+ventas-internacionales-citus_lan_colombia	bridge
+ventas-internacionales-citus_lan_ecuador	bridge
+ventas-internacionales-citus_lan_peru	bridge

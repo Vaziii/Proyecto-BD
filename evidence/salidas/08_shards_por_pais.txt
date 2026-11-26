@@ -1,0 +1,10 @@
++-----------+---------+------------------+
+|   pais    | shardid |      worker      |
++-----------+---------+------------------+
+| Argentina |  102027 | worker-peru      |
+| Chile     |  102028 | worker-argentina |
+| Colombia  |  102010 | worker-colombia  |
+| Ecuador   |  102037 | worker-peru      |
+| Perú      |  102010 | worker-colombia  |
++-----------+---------+------------------+
+(5 rows)
