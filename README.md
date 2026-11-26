@@ -12,7 +12,7 @@ Proyecto académico para Base de Datos Distribuida (GR1SW). Implementa PostgreSQ
 
 ```powershell
 git clone https://github.com/Vaziii/Proyecto-BD.git
-cd ventas-distribuidas-citus-b1
+cd Proyecto-BD
 ```
 
 Docker Compose descarga automáticamente la imagen `citusdata/citus:14.2.0`; no hace falta enviar ni construir una imagen propia. Los archivos SQL del repositorio crean el esquema y vuelven a generar los datos, por lo que cada integrante puede reconstruir su propia base local.
@@ -92,3 +92,7 @@ Los rangos `172.30.10.0/24` a `172.30.50.0/24` deben estar disponibles en el equ
 
 La columna `pais` tiene cinco valores posibles. En la ejecución de evidencia, esos valores ocuparon tres IDs de shard; Colombia y Perú compartieron un shard hash. Los 32 shards tienen placements distribuidos entre los cinco workers, pero eso no garantiza un worker distinto para cada país.
 
+
+## Alcance de la configuración de red
+
+Esta configuración es para un laboratorio local: las conexiones internas de PostgreSQL confían en las redes privadas de Docker y el coordinador se publica solo en `127.0.0.1:55433`. No cambie ese enlace a `0.0.0.0` ni abra el puerto de PostgreSQL a Internet.
