@@ -1,0 +1,28 @@
+REPORTE DE VENTAS POR CLIENTE
+Consulta: customers JOIN sales JOIN sale_items; GROUP BY customer_id, full_name
+Ejecución observada en el proyecto Ventas B1 con Citus 14.2-1
+Tareas EXPLAIN: 32
+Workers participantes: worker-argentina, worker-chile, worker-colombia, worker-ecuador, worker-peru
+Shards lógicos de sales: 32
+Colocation ID de sales: 2
+
+Cliente | Nombre | Ventas | Monto total USD
+1 | Cliente 00001 | 11 | 201.02
+69 | Cliente 00069 | 10 | 3100.90
+149 | Cliente 00149 | 10 | 3100.90
+229 | Cliente 00229 | 10 | 3100.90
+309 | Cliente 00309 | 10 | 3100.90
+389 | Cliente 00389 | 10 | 3100.90
+469 | Cliente 00469 | 10 | 3100.90
+549 | Cliente 00549 | 10 | 3100.90
+629 | Cliente 00629 | 10 | 3100.90
+709 | Cliente 00709 | 10 | 3100.90
+
+Tablas distribuidas:
+stores | type=reference | key=<none> | colocation=1 | shards=1
+products | type=reference | key=<none> | colocation=1 | shards=1
+customers | type=distributed | key=customer_id | colocation=2 | shards=32
+sales | type=distributed | key=customer_id | colocation=2 | shards=32
+sale_items | type=distributed | key=customer_id | colocation=2 | shards=32
+sales_nc | type=distributed | key=customer_id | colocation=3 | shards=32
+sale_items_nc | type=distributed | key=customer_id | colocation=4 | shards=32

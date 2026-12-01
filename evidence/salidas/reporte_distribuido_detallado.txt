@@ -1,0 +1,1538 @@
+SET
+                                                                                                                                                                                                                                                                                                                                          QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=863.111..863.115 rows=10.00 loops=1)
+   Output: remote_scan.customer_id, remote_scan.full_name, remote_scan.total_ventas, remote_scan.monto_total
+   Buffers: shared hit=85
+   ->  Sort (actual time=863.108..863.110 rows=10.00 loops=1)
+         Output: remote_scan.customer_id, remote_scan.full_name, remote_scan.total_ventas, remote_scan.monto_total
+         Sort Key: remote_scan.total_ventas DESC, remote_scan.monto_total DESC, remote_scan.customer_id
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=85
+         ->  Custom Scan (Citus Adaptive) (actual time=862.967..862.988 rows=320.00 loops=1)
+               Output: remote_scan.customer_id, remote_scan.full_name, remote_scan.total_ventas, remote_scan.monto_total
+               Task Count: 32
+               Tuple data received from nodes: 13 kB
+               Tasks Shown: All
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102021 c JOIN public.sales_102053 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102085 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=759.655..759.663 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94243
+                           ->  Sort (actual time=759.653..759.659 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94243
+                                 ->  GroupAggregate (actual time=744.111..758.937 rows=1564.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94237
+                                       ->  Sort (actual time=744.042..746.252 rows=31280.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2724kB
+                                             Buffers: shared hit=94237
+                                             ->  Nested Loop (actual time=7.795..603.335 rows=31280.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94237
+                                                   ->  Hash Join (actual time=7.755..167.679 rows=31280.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=397
+                                                         ->  Seq Scan on public.sale_items_102085 si (actual time=0.012..28.502 rows=31280.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=261
+                                                         ->  Hash (actual time=7.539..7.541 rows=15640.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 862kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102053 s (actual time=0.016..2.474 rows=15640.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102021 on public.customers_102021 c (actual time=0.011..0.011 rows=1.00 loops=31280)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31280
+                                                         Buffers: shared hit=93840
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102026 c JOIN public.sales_102058 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102090 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=713.787..713.794 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95446
+                           ->  Sort (actual time=713.785..713.791 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 25kB
+                                 Buffers: shared hit=95446
+                                 ->  GroupAggregate (actual time=699.401..713.119 rows=1584.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95440
+                                       ->  Sort (actual time=699.367..701.361 rows=31680.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2749kB
+                                             Buffers: shared hit=95440
+                                             ->  Nested Loop (actual time=39.836..331.487 rows=31680.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95440
+                                                   ->  Hash Join (actual time=39.808..186.073 rows=31680.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=400
+                                                         ->  Seq Scan on public.sale_items_102090 si (actual time=0.011..18.707 rows=31680.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=264
+                                                         ->  Hash (actual time=22.133..22.135 rows=15840.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 871kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102058 s (actual time=0.019..17.061 rows=15840.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102026 on public.customers_102026 c (actual time=0.003..0.003 rows=1.00 loops=31680)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31680
+                                                         Buffers: shared hit=95040
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102016 c JOIN public.sales_102048 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102080 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=670.478..670.486 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94785
+                           ->  Sort (actual time=670.476..670.483 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94785
+                                 ->  GroupAggregate (actual time=650.352..669.560 rows=1573.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94779
+                                       ->  Sort (actual time=650.314..652.701 rows=31460.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2735kB
+                                             Buffers: shared hit=94779
+                                             ->  Nested Loop (actual time=11.277..524.987 rows=31460.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94779
+                                                   ->  Hash Join (actual time=11.177..191.186 rows=31460.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=399
+                                                         ->  Seq Scan on public.sale_items_102080 si (actual time=0.011..8.651 rows=31460.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=263
+                                                         ->  Hash (actual time=10.997..10.998 rows=15730.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 866kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102048 s (actual time=0.006..3.243 rows=15730.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102016 on public.customers_102016 c (actual time=0.010..0.010 rows=1.00 loops=31460)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31460
+                                                         Buffers: shared hit=94380
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102019 c JOIN public.sales_102051 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102083 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=666.601..666.610 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93822
+                           ->  Sort (actual time=666.599..666.606 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93822
+                                 ->  GroupAggregate (actual time=646.317..665.485 rows=1557.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93816
+                                       ->  Sort (actual time=646.266..649.283 rows=31140.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2715kB
+                                             Buffers: shared hit=93816
+                                             ->  Nested Loop (actual time=36.768..535.815 rows=31140.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93816
+                                                   ->  Hash Join (actual time=36.734..134.291 rows=31140.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=396
+                                                         ->  Seq Scan on public.sale_items_102083 si (actual time=0.022..23.289 rows=31140.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=260
+                                                         ->  Hash (actual time=36.545..36.546 rows=15570.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 858kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102051 s (actual time=0.008..19.675 rows=15570.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102019 on public.customers_102019 c (actual time=0.010..0.010 rows=1.00 loops=31140)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31140
+                                                         Buffers: shared hit=93420
+                         Planning:
+                           Buffers: shared hit=382
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102036 c JOIN public.sales_102068 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102100 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=665.755..665.765 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94785
+                           ->  Sort (actual time=665.753..665.761 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94785
+                                 ->  GroupAggregate (actual time=652.473..665.183 rows=1573.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94779
+                                       ->  Sort (actual time=652.432..654.292 rows=31460.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2735kB
+                                             Buffers: shared hit=94779
+                                             ->  Nested Loop (actual time=20.253..493.081 rows=31460.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94779
+                                                   ->  Hash Join (actual time=20.225..90.682 rows=31460.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=399
+                                                         ->  Seq Scan on public.sale_items_102100 si (actual time=0.012..4.695 rows=31460.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=263
+                                                         ->  Hash (actual time=20.065..20.067 rows=15730.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 866kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102068 s (actual time=0.013..6.726 rows=15730.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102036 on public.customers_102036 c (actual time=0.010..0.010 rows=1.00 loops=31460)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31460
+                                                         Buffers: shared hit=94380
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102027 c JOIN public.sales_102059 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102091 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=645.505..645.512 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=91104
+                           ->  Sort (actual time=645.503..645.508 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=91104
+                                 ->  GroupAggregate (actual time=626.021..644.613 rows=1512.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=91098
+                                       ->  Sort (actual time=625.976..628.394 rows=30240.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2659kB
+                                             Buffers: shared hit=91098
+                                             ->  Nested Loop (actual time=18.718..471.921 rows=30240.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=91098
+                                                   ->  Hash Join (actual time=18.679..155.660 rows=30240.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=378
+                                                         ->  Seq Scan on public.sale_items_102091 si (actual time=0.013..34.292 rows=30240.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=252
+                                                         ->  Hash (actual time=18.485..18.485 rows=15120.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 837kB
+                                                               Buffers: shared hit=126
+                                                               ->  Seq Scan on public.sales_102059 s (actual time=0.017..14.275 rows=15120.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=126
+                                                   ->  Index Scan using customers_pkey_102027 on public.customers_102027 c (actual time=0.005..0.005 rows=1.00 loops=30240)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30240
+                                                         Buffers: shared hit=90720
+                         Planning:
+                           Buffers: shared hit=383
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102029 c JOIN public.sales_102061 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102093 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=635.211..635.219 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=92980
+                           ->  Sort (actual time=635.208..635.215 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=92980
+                                 ->  GroupAggregate (actual time=613.963..634.244 rows=1543.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=92974
+                                       ->  Sort (actual time=613.924..617.580 rows=30860.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2697kB
+                                             Buffers: shared hit=92974
+                                             ->  Nested Loop (actual time=52.432..515.619 rows=30860.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=92974
+                                                   ->  Hash Join (actual time=52.400..292.738 rows=30860.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=394
+                                                         ->  Seq Scan on public.sale_items_102093 si (actual time=0.018..10.491 rows=30860.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=258
+                                                         ->  Hash (actual time=52.216..52.217 rows=15430.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 852kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102061 s (actual time=0.007..2.117 rows=15430.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102029 on public.customers_102029 c (actual time=0.004..0.004 rows=1.00 loops=30860)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30860
+                                                         Buffers: shared hit=92580
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102032 c JOIN public.sales_102064 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102096 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=633.130..633.137 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=97312
+                           ->  Sort (actual time=633.128..633.134 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=97312
+                                 ->  GroupAggregate (actual time=613.763..632.167 rows=1615.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=97306
+                                       ->  Sort (actual time=613.730..616.257 rows=32300.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2787kB
+                                             Buffers: shared hit=97306
+                                             ->  Nested Loop (actual time=71.360..551.427 rows=32300.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=97306
+                                                   ->  Hash Join (actual time=71.336..212.017 rows=32300.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=406
+                                                         ->  Seq Scan on public.sale_items_102096 si (actual time=0.013..9.384 rows=32300.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=270
+                                                         ->  Hash (actual time=71.105..71.106 rows=16150.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 886kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102064 s (actual time=0.011..5.626 rows=16150.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102032 on public.customers_102032 c (actual time=0.007..0.007 rows=1.00 loops=32300)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 32300
+                                                         Buffers: shared hit=96900
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102025 c JOIN public.sales_102057 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102089 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=631.584..631.592 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=100625
+                           ->  Sort (actual time=631.583..631.588 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=100625
+                                 ->  GroupAggregate (actual time=603.316..630.504 rows=1670.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=100619
+                                       ->  Sort (actual time=603.282..605.953 rows=33400.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 3205kB
+                                             Buffers: shared hit=100619
+                                             ->  Nested Loop (actual time=88.924..513.801 rows=33400.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=100619
+                                                   ->  Hash Join (actual time=88.897..177.521 rows=33400.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=419
+                                                         ->  Seq Scan on public.sale_items_102089 si (actual time=0.012..46.468 rows=33400.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=279
+                                                         ->  Hash (actual time=88.572..88.573 rows=16700.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 32768  Batches: 1  Memory Usage: 1039kB
+                                                               Buffers: shared hit=140
+                                                               ->  Seq Scan on public.sales_102057 s (actual time=0.009..2.951 rows=16700.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=140
+                                                   ->  Index Scan using customers_pkey_102025 on public.customers_102025 c (actual time=0.008..0.008 rows=1.00 loops=33400)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 33400
+                                                         Buffers: shared hit=100200
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102011 c JOIN public.sales_102043 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102075 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=629.007..629.015 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93163
+                           ->  Sort (actual time=629.005..629.011 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93163
+                                 ->  GroupAggregate (actual time=598.870..621.080 rows=1546.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93157
+                                       ->  Sort (actual time=598.822..601.742 rows=30921.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2701kB
+                                             Buffers: shared hit=93157
+                                             ->  Nested Loop (actual time=9.045..340.353 rows=30921.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93157
+                                                   ->  Hash Join (actual time=8.994..49.261 rows=30921.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=394
+                                                         ->  Seq Scan on public.sale_items_102075 si (actual time=0.012..4.252 rows=30921.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=258
+                                                         ->  Hash (actual time=8.631..8.632 rows=15461.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 853kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102043 s (actual time=0.011..2.647 rows=15461.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102011 on public.customers_102011 c (actual time=0.008..0.008 rows=1.00 loops=30921)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30921
+                                                         Buffers: shared hit=92763
+                         Planning:
+                           Buffers: shared hit=383
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102033 c JOIN public.sales_102065 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102097 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=628.095..628.103 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94965
+                           ->  Sort (actual time=628.094..628.100 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94965
+                                 ->  GroupAggregate (actual time=590.057..627.249 rows=1576.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94959
+                                       ->  Sort (actual time=590.013..596.665 rows=31520.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2739kB
+                                             Buffers: shared hit=94959
+                                             ->  Nested Loop (actual time=58.410..499.317 rows=31520.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94959
+                                                   ->  Hash Join (actual time=58.376..124.615 rows=31520.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=399
+                                                         ->  Seq Scan on public.sale_items_102097 si (actual time=0.011..3.987 rows=31520.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=263
+                                                         ->  Hash (actual time=58.200..58.201 rows=15760.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 867kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102065 s (actual time=0.008..4.417 rows=15760.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102033 on public.customers_102033 c (actual time=0.009..0.009 rows=1.00 loops=31520)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31520
+                                                         Buffers: shared hit=94560
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102030 c JOIN public.sales_102062 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102094 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=624.794..624.802 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=92799
+                           ->  Sort (actual time=624.792..624.798 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=92799
+                                 ->  GroupAggregate (actual time=603.753..623.754 rows=1540.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=92793
+                                       ->  Sort (actual time=603.709..606.223 rows=30800.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2694kB
+                                             Buffers: shared hit=92793
+                                             ->  Nested Loop (actual time=29.571..470.980 rows=30800.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=92793
+                                                   ->  Hash Join (actual time=29.532..164.125 rows=30800.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=393
+                                                         ->  Seq Scan on public.sale_items_102094 si (actual time=0.014..3.778 rows=30800.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=257
+                                                         ->  Hash (actual time=29.106..29.108 rows=15400.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 850kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102062 s (actual time=0.012..23.987 rows=15400.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102030 on public.customers_102030 c (actual time=0.006..0.006 rows=1.00 loops=30800)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30800
+                                                         Buffers: shared hit=92400
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102039 c JOIN public.sales_102071 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102103 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=622.864..622.872 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93641
+                           ->  Sort (actual time=622.862..622.869 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93641
+                                 ->  GroupAggregate (actual time=604.449..621.761 rows=1554.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93635
+                                       ->  Sort (actual time=604.409..607.242 rows=31080.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2711kB
+                                             Buffers: shared hit=93635
+                                             ->  Nested Loop (actual time=35.679..498.477 rows=31080.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93635
+                                                   ->  Hash Join (actual time=35.648..190.789 rows=31080.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=395
+                                                         ->  Seq Scan on public.sale_items_102103 si (actual time=0.013..12.398 rows=31080.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=259
+                                                         ->  Hash (actual time=35.479..35.480 rows=15540.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 857kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102071 s (actual time=0.018..6.906 rows=15540.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102039 on public.customers_102039 c (actual time=0.007..0.007 rows=1.00 loops=31080)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31080
+                                                         Buffers: shared hit=93240
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102028 c JOIN public.sales_102060 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102092 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=616.937..616.944 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=89598
+                           ->  Sort (actual time=616.935..616.941 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=89598
+                                 ->  GroupAggregate (actual time=590.279..616.012 rows=1487.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=89592
+                                       ->  Sort (actual time=590.245..596.706 rows=29740.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2627kB
+                                             Buffers: shared hit=89592
+                                             ->  Nested Loop (actual time=32.752..384.568 rows=29740.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=89592
+                                                   ->  Hash Join (actual time=32.721..110.111 rows=29740.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=372
+                                                         ->  Seq Scan on public.sale_items_102092 si (actual time=0.013..12.522 rows=29740.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=248
+                                                         ->  Hash (actual time=32.534..32.535 rows=14870.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 826kB
+                                                               Buffers: shared hit=124
+                                                               ->  Seq Scan on public.sales_102060 s (actual time=0.144..14.415 rows=14870.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=124
+                                                   ->  Index Scan using customers_pkey_102028 on public.customers_102028 c (actual time=0.006..0.006 rows=1.00 loops=29740)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 29740
+                                                         Buffers: shared hit=89220
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102014 c JOIN public.sales_102046 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102078 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=595.506..595.515 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=91827
+                           ->  Sort (actual time=595.504..595.511 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=91827
+                                 ->  GroupAggregate (actual time=564.412..594.260 rows=1524.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=91821
+                                       ->  Sort (actual time=564.352..567.152 rows=30480.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2674kB
+                                             Buffers: shared hit=91821
+                                             ->  Nested Loop (actual time=12.856..507.175 rows=30480.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=91821
+                                                   ->  Hash Join (actual time=12.823..227.848 rows=30480.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=381
+                                                         ->  Seq Scan on public.sale_items_102078 si (actual time=0.014..24.155 rows=30480.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=254
+                                                         ->  Hash (actual time=12.653..12.655 rows=15240.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 843kB
+                                                               Buffers: shared hit=127
+                                                               ->  Seq Scan on public.sales_102046 s (actual time=0.016..3.653 rows=15240.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=127
+                                                   ->  Index Scan using customers_pkey_102014 on public.customers_102014 c (actual time=0.008..0.008 rows=1.00 loops=30480)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30480
+                                                         Buffers: shared hit=91440
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102041 c JOIN public.sales_102073 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102105 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=576.820..576.828 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93762
+                           ->  Sort (actual time=576.818..576.824 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93762
+                                 ->  GroupAggregate (actual time=557.600..575.754 rows=1556.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93756
+                                       ->  Sort (actual time=557.552..560.243 rows=31120.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2714kB
+                                             Buffers: shared hit=93756
+                                             ->  Nested Loop (actual time=33.645..394.373 rows=31120.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93756
+                                                   ->  Hash Join (actual time=33.607..91.250 rows=31120.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=396
+                                                         ->  Seq Scan on public.sale_items_102105 si (actual time=0.014..3.993 rows=31120.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=260
+                                                         ->  Hash (actual time=33.445..33.446 rows=15560.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 858kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102073 s (actual time=0.007..2.219 rows=15560.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102041 on public.customers_102041 c (actual time=0.006..0.006 rows=1.00 loops=31120)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31120
+                                                         Buffers: shared hit=93360
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102031 c JOIN public.sales_102063 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102095 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-chile port=5432 dbname=ventas
+                     ->  Limit (actual time=562.445..562.551 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95025
+                           ->  Sort (actual time=562.443..562.547 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95025
+                                 ->  GroupAggregate (actual time=536.065..561.327 rows=1577.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95019
+                                       ->  Sort (actual time=536.021..539.201 rows=31540.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2740kB
+                                             Buffers: shared hit=95019
+                                             ->  Nested Loop (actual time=23.833..430.765 rows=31540.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95019
+                                                   ->  Hash Join (actual time=23.795..94.678 rows=31540.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=399
+                                                         ->  Seq Scan on public.sale_items_102095 si (actual time=0.015..4.102 rows=31540.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=263
+                                                         ->  Hash (actual time=23.626..23.628 rows=15770.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 868kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102063 s (actual time=0.007..2.297 rows=15770.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102031 on public.customers_102031 c (actual time=0.009..0.009 rows=1.00 loops=31540)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31540
+                                                         Buffers: shared hit=94620
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102023 c JOIN public.sales_102055 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102087 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=553.957..553.965 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=92069
+                           ->  Sort (actual time=553.955..553.961 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=92069
+                                 ->  GroupAggregate (actual time=535.052..553.117 rows=1528.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=92063
+                                       ->  Sort (actual time=535.008..537.398 rows=30560.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2679kB
+                                             Buffers: shared hit=92063
+                                             ->  Nested Loop (actual time=54.746..466.738 rows=30560.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=92063
+                                                   ->  Hash Join (actual time=54.705..132.664 rows=30560.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=383
+                                                         ->  Seq Scan on public.sale_items_102087 si (actual time=0.015..3.806 rows=30560.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=255
+                                                         ->  Hash (actual time=54.516..54.517 rows=15280.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 845kB
+                                                               Buffers: shared hit=128
+                                                               ->  Seq Scan on public.sales_102055 s (actual time=0.007..2.341 rows=15280.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=128
+                                                   ->  Index Scan using customers_pkey_102023 on public.customers_102023 c (actual time=0.008..0.008 rows=1.00 loops=30560)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30560
+                                                         Buffers: shared hit=91680
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102040 c JOIN public.sales_102072 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102104 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=547.899..547.907 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=92009
+                           ->  Sort (actual time=547.898..547.903 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=92009
+                                 ->  GroupAggregate (actual time=522.605..546.438 rows=1527.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=92003
+                                       ->  Sort (actual time=522.564..525.030 rows=30540.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2677kB
+                                             Buffers: shared hit=92003
+                                             ->  Nested Loop (actual time=49.934..440.903 rows=30540.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=92003
+                                                   ->  Hash Join (actual time=49.891..130.157 rows=30540.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=383
+                                                         ->  Seq Scan on public.sale_items_102104 si (actual time=0.011..4.071 rows=30540.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=255
+                                                         ->  Hash (actual time=49.732..49.733 rows=15270.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 844kB
+                                                               Buffers: shared hit=128
+                                                               ->  Seq Scan on public.sales_102072 s (actual time=0.006..2.855 rows=15270.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=128
+                                                   ->  Index Scan using customers_pkey_102040 on public.customers_102040 c (actual time=0.009..0.009 rows=1.00 loops=30540)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30540
+                                                         Buffers: shared hit=91620
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102018 c JOIN public.sales_102050 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102082 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=547.876..547.883 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95206
+                           ->  Sort (actual time=547.874..547.879 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95206
+                                 ->  GroupAggregate (actual time=516.780..546.761 rows=1580.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95200
+                                       ->  Sort (actual time=516.746..521.937 rows=31600.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2744kB
+                                             Buffers: shared hit=95200
+                                             ->  Nested Loop (actual time=24.180..420.144 rows=31600.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95200
+                                                   ->  Hash Join (actual time=24.151..109.795 rows=31600.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=400
+                                                         ->  Seq Scan on public.sale_items_102082 si (actual time=0.014..8.520 rows=31600.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=264
+                                                         ->  Hash (actual time=23.655..23.656 rows=15800.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 869kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102050 s (actual time=0.013..4.648 rows=15800.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102018 on public.customers_102018 c (actual time=0.008..0.008 rows=1.00 loops=31600)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31600
+                                                         Buffers: shared hit=94800
+                         Planning:
+                           Buffers: shared hit=382
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102013 c JOIN public.sales_102045 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102077 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=547.054..547.062 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=97673
+                           ->  Sort (actual time=547.052..547.058 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=97673
+                                 ->  GroupAggregate (actual time=465.524..545.911 rows=1621.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=97667
+                                       ->  Sort (actual time=465.494..468.072 rows=32420.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2795kB
+                                             Buffers: shared hit=97667
+                                             ->  Nested Loop (actual time=10.635..360.610 rows=32420.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=97667
+                                                   ->  Hash Join (actual time=10.608..73.933 rows=32420.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=407
+                                                         ->  Seq Scan on public.sale_items_102077 si (actual time=0.021..4.173 rows=32420.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=271
+                                                         ->  Hash (actual time=10.421..10.422 rows=16210.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 888kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102045 s (actual time=0.007..2.450 rows=16210.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102013 on public.customers_102013 c (actual time=0.005..0.005 rows=1.00 loops=32420)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 32420
+                                                         Buffers: shared hit=97260
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102017 c JOIN public.sales_102049 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102081 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=531.728..531.738 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94965
+                           ->  Sort (actual time=531.726..531.733 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94965
+                                 ->  GroupAggregate (actual time=498.335..526.208 rows=1576.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94959
+                                       ->  Sort (actual time=498.281..501.565 rows=31520.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2739kB
+                                             Buffers: shared hit=94959
+                                             ->  Nested Loop (actual time=12.041..422.439 rows=31520.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94959
+                                                   ->  Hash Join (actual time=12.017..111.911 rows=31520.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=399
+                                                         ->  Seq Scan on public.sale_items_102081 si (actual time=0.021..20.667 rows=31520.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=263
+                                                         ->  Hash (actual time=11.826..11.827 rows=15760.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 867kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102049 s (actual time=0.013..2.378 rows=15760.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102017 on public.customers_102017 c (actual time=0.007..0.007 rows=1.00 loops=31520)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31520
+                                                         Buffers: shared hit=94560
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102037 c JOIN public.sales_102069 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102101 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=512.822..512.829 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95928
+                           ->  Sort (actual time=512.820..512.825 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95928
+                                 ->  GroupAggregate (actual time=484.436..511.451 rows=1592.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95922
+                                       ->  Sort (actual time=484.404..489.471 rows=31840.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2759kB
+                                             Buffers: shared hit=95922
+                                             ->  Nested Loop (actual time=49.922..394.770 rows=31840.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95922
+                                                   ->  Hash Join (actual time=49.888..119.007 rows=31840.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=402
+                                                         ->  Seq Scan on public.sale_items_102101 si (actual time=0.012..5.729 rows=31840.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=266
+                                                         ->  Hash (actual time=49.704..49.705 rows=15920.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 875kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102069 s (actual time=0.006..24.384 rows=15920.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102037 on public.customers_102037 c (actual time=0.007..0.007 rows=1.00 loops=31840)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31840
+                                                         Buffers: shared hit=95520
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102022 c JOIN public.sales_102054 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102086 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=512.498..512.507 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95747
+                           ->  Sort (actual time=512.495..512.502 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95747
+                                 ->  GroupAggregate (actual time=454.216..511.314 rows=1589.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95741
+                                       ->  Sort (actual time=454.183..456.672 rows=31780.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2755kB
+                                             Buffers: shared hit=95741
+                                             ->  Nested Loop (actual time=106.905..356.643 rows=31780.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95741
+                                                   ->  Hash Join (actual time=106.879..138.423 rows=31780.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=401
+                                                         ->  Seq Scan on public.sale_items_102086 si (actual time=0.014..4.646 rows=31780.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=265
+                                                         ->  Hash (actual time=106.679..106.680 rows=15890.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 873kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102054 s (actual time=0.007..12.585 rows=15890.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102022 on public.customers_102022 c (actual time=0.005..0.005 rows=1.00 loops=31780)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31780
+                                                         Buffers: shared hit=95340
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102038 c JOIN public.sales_102070 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102102 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-ecuador port=5432 dbname=ventas
+                     ->  Limit (actual time=503.712..503.720 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94424
+                           ->  Sort (actual time=503.710..503.716 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94424
+                                 ->  GroupAggregate (actual time=480.538..502.688 rows=1567.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94418
+                                       ->  Sort (actual time=480.497..483.242 rows=31340.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2727kB
+                                             Buffers: shared hit=94418
+                                             ->  Nested Loop (actual time=46.715..411.213 rows=31340.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94418
+                                                   ->  Hash Join (actual time=46.660..162.596 rows=31340.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=398
+                                                         ->  Seq Scan on public.sale_items_102102 si (actual time=0.012..19.513 rows=31340.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=262
+                                                         ->  Hash (actual time=46.471..46.472 rows=15670.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 863kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102070 s (actual time=0.006..18.939 rows=15670.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102038 on public.customers_102038 c (actual time=0.007..0.007 rows=1.00 loops=31340)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31340
+                                                         Buffers: shared hit=94020
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102034 c JOIN public.sales_102066 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102098 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=388.706..388.715 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=90743
+                           ->  Sort (actual time=388.703..388.710 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=90743
+                                 ->  GroupAggregate (actual time=336.287..387.825 rows=1506.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=90737
+                                       ->  Sort (actual time=336.241..350.005 rows=30120.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2651kB
+                                             Buffers: shared hit=90737
+                                             ->  Nested Loop (actual time=8.653..257.049 rows=30120.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=90737
+                                                   ->  Hash Join (actual time=8.622..83.798 rows=30120.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=377
+                                                         ->  Seq Scan on public.sale_items_102098 si (actual time=0.013..7.962 rows=30120.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=251
+                                                         ->  Hash (actual time=8.449..8.450 rows=15060.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 834kB
+                                                               Buffers: shared hit=126
+                                                               ->  Seq Scan on public.sales_102066 s (actual time=0.013..2.551 rows=15060.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=126
+                                                   ->  Index Scan using customers_pkey_102034 on public.customers_102034 c (actual time=0.005..0.005 rows=1.00 loops=30120)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30120
+                                                         Buffers: shared hit=90360
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102012 c JOIN public.sales_102044 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102076 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-colombia port=5432 dbname=ventas
+                     ->  Limit (actual time=343.595..343.604 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=91889
+                           ->  Sort (actual time=343.592..343.599 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=91889
+                                 ->  GroupAggregate (actual time=317.673..342.575 rows=1525.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=91883
+                                       ->  Sort (actual time=317.623..320.263 rows=30500.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2675kB
+                                             Buffers: shared hit=91883
+                                             ->  Nested Loop (actual time=10.217..264.398 rows=30500.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=91883
+                                                   ->  Hash Join (actual time=10.183..80.368 rows=30500.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=383
+                                                         ->  Seq Scan on public.sale_items_102076 si (actual time=0.015..11.606 rows=30500.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=255
+                                                         ->  Hash (actual time=10.000..10.001 rows=15250.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 843kB
+                                                               Buffers: shared hit=128
+                                                               ->  Seq Scan on public.sales_102044 s (actual time=0.016..2.778 rows=15250.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=128
+                                                   ->  Index Scan using customers_pkey_102012 on public.customers_102012 c (actual time=0.004..0.004 rows=1.00 loops=30500)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30500
+                                                         Buffers: shared hit=91500
+                         Planning:
+                           Buffers: shared hit=383
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102010 c JOIN public.sales_102042 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102074 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=312.090..312.098 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93220
+                           ->  Sort (actual time=312.088..312.094 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93220
+                                 ->  GroupAggregate (actual time=266.401..310.657 rows=1547.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93214
+                                       ->  Sort (actual time=266.359..270.330 rows=30940.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2702kB
+                                             Buffers: shared hit=93214
+                                             ->  Nested Loop (actual time=10.005..206.708 rows=30940.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93214
+                                                   ->  Hash Join (actual time=9.963..48.943 rows=30940.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=394
+                                                         ->  Seq Scan on public.sale_items_102074 si (actual time=0.013..11.393 rows=30940.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=258
+                                                         ->  Hash (actual time=9.709..9.710 rows=15470.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 854kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102042 s (actual time=0.014..2.548 rows=15470.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102010 on public.customers_102010 c (actual time=0.003..0.003 rows=1.00 loops=30940)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30940
+                                                         Buffers: shared hit=92820
+                         Planning:
+                           Buffers: shared hit=379
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102035 c JOIN public.sales_102067 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102099 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=297.002..297.009 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95687
+                           ->  Sort (actual time=297.001..297.006 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95687
+                                 ->  GroupAggregate (actual time=257.094..295.985 rows=1588.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95681
+                                       ->  Sort (actual time=257.057..260.932 rows=31760.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2754kB
+                                             Buffers: shared hit=95681
+                                             ->  Nested Loop (actual time=17.711..210.160 rows=31760.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95681
+                                                   ->  Hash Join (actual time=17.682..69.274 rows=31760.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=401
+                                                         ->  Seq Scan on public.sale_items_102099 si (actual time=0.012..13.092 rows=31760.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=265
+                                                         ->  Hash (actual time=17.505..17.506 rows=15880.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 873kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102067 s (actual time=0.007..12.064 rows=15880.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102035 on public.customers_102035 c (actual time=0.003..0.003 rows=1.00 loops=31760)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31760
+                                                         Buffers: shared hit=95280
+                         Planning:
+                           Buffers: shared hit=382
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102020 c JOIN public.sales_102052 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102084 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=292.732..292.740 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=93341
+                           ->  Sort (actual time=292.730..292.736 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=93341
+                                 ->  GroupAggregate (actual time=269.142..291.651 rows=1549.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=93335
+                                       ->  Sort (actual time=269.103..272.291 rows=30980.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2705kB
+                                             Buffers: shared hit=93335
+                                             ->  Nested Loop (actual time=9.535..225.527 rows=30980.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=93335
+                                                   ->  Hash Join (actual time=9.500..56.772 rows=30980.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=395
+                                                         ->  Seq Scan on public.sale_items_102084 si (actual time=2.780..14.812 rows=30980.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=259
+                                                         ->  Hash (actual time=6.558..6.559 rows=15490.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 855kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102052 s (actual time=0.013..2.365 rows=15490.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102020 on public.customers_102020 c (actual time=0.004..0.004 rows=1.00 loops=30980)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 30980
+                                                         Buffers: shared hit=92940
+                         Planning:
+                           Buffers: shared hit=381
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102015 c JOIN public.sales_102047 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102079 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-argentina port=5432 dbname=ventas
+                     ->  Limit (actual time=241.189..241.198 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=95988
+                           ->  Sort (actual time=241.187..241.195 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=95988
+                                 ->  GroupAggregate (actual time=187.137..240.164 rows=1593.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=95982
+                                       ->  Sort (actual time=187.095..192.089 rows=31860.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2760kB
+                                             Buffers: shared hit=95982
+                                             ->  Nested Loop (actual time=8.444..146.616 rows=31860.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=95982
+                                                   ->  Hash Join (actual time=8.412..41.014 rows=31860.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=402
+                                                         ->  Seq Scan on public.sale_items_102079 si (actual time=0.012..4.115 rows=31860.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=266
+                                                         ->  Hash (actual time=8.233..8.234 rows=15930.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 875kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102047 s (actual time=0.015..2.246 rows=15930.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102015 on public.customers_102015 c (actual time=0.003..0.003 rows=1.00 loops=31860)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31860
+                                                         Buffers: shared hit=95580
+                         Planning:
+                           Buffers: shared hit=380
+               ->  Task
+                     Query: SELECT c.customer_id, c.full_name, count(DISTINCT s.sale_id) AS total_ventas, round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2) AS monto_total FROM ((public.customers_102024 c JOIN public.sales_102056 s ON ((s.customer_id OPERATOR(pg_catalog.=) c.customer_id))) JOIN public.sale_items_102088 si ON (((si.customer_id OPERATOR(pg_catalog.=) s.customer_id) AND (si.sale_id OPERATOR(pg_catalog.=) s.sale_id)))) WHERE true GROUP BY c.customer_id, c.full_name ORDER BY (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric OPERATOR(pg_catalog.*) si.unit_price)), 2)) DESC, c.customer_id LIMIT '10'::bigint
+                     Tuple data received from node: 410 bytes
+                     Node: host=worker-peru port=5432 dbname=ventas
+                     ->  Limit (actual time=233.809..233.821 rows=10.00 loops=1)
+                           Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                           Buffers: shared hit=94063
+                           ->  Sort (actual time=233.807..233.816 rows=10.00 loops=1)
+                                 Output: c.customer_id, c.full_name, (count(DISTINCT s.sale_id)), (round(sum(((si.quantity)::numeric * si.unit_price)), 2))
+                                 Sort Key: (count(DISTINCT s.sale_id)) DESC, (round(sum(((si.quantity)::numeric * si.unit_price)), 2)) DESC, c.customer_id
+                                 Sort Method: top-N heapsort  Memory: 26kB
+                                 Buffers: shared hit=94063
+                                 ->  GroupAggregate (actual time=212.421..232.893 rows=1561.00 loops=1)
+                                       Output: c.customer_id, c.full_name, count(DISTINCT s.sale_id), round(sum(((si.quantity)::numeric * si.unit_price)), 2)
+                                       Group Key: c.customer_id
+                                       Buffers: shared hit=94057
+                                       ->  Sort (actual time=212.373..214.887 rows=31220.00 loops=1)
+                                             Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                             Sort Key: c.customer_id, s.sale_id
+                                             Sort Method: quicksort  Memory: 2720kB
+                                             Buffers: shared hit=94057
+                                             ->  Nested Loop (actual time=31.296..174.282 rows=31220.00 loops=1)
+                                                   Output: c.customer_id, c.full_name, s.sale_id, si.quantity, si.unit_price
+                                                   Inner Unique: true
+                                                   Buffers: shared hit=94057
+                                                   ->  Hash Join (actual time=31.261..68.876 rows=31220.00 loops=1)
+                                                         Output: s.sale_id, s.customer_id, si.quantity, si.unit_price, si.customer_id
+                                                         Inner Unique: true
+                                                         Hash Cond: ((si.customer_id = s.customer_id) AND (si.sale_id = s.sale_id))
+                                                         Buffers: shared hit=397
+                                                         ->  Seq Scan on public.sale_items_102088 si (actual time=0.012..4.616 rows=31220.00 loops=1)
+                                                               Output: si.customer_id, si.sale_id, si.line_no, si.product_id, si.quantity, si.unit_price
+                                                               Buffers: shared hit=261
+                                                         ->  Hash (actual time=31.118..31.119 rows=15610.00 loops=1)
+                                                               Output: s.sale_id, s.customer_id
+                                                               Buckets: 16384  Batches: 1  Memory Usage: 860kB
+                                                               Buffers: shared hit=136
+                                                               ->  Seq Scan on public.sales_102056 s (actual time=0.013..2.928 rows=15610.00 loops=1)
+                                                                     Output: s.sale_id, s.customer_id
+                                                                     Buffers: shared hit=136
+                                                   ->  Index Scan using customers_pkey_102024 on public.customers_102024 c (actual time=0.003..0.003 rows=1.00 loops=31220)
+                                                         Output: c.customer_id, c.full_name, c.segment, c.store_id, c.created_at
+                                                         Index Cond: (c.customer_id = s.customer_id)
+                                                         Index Searches: 31220
+                                                         Buffers: shared hit=93660
+                         Planning:
+                           Buffers: shared hit=379
+               Buffers: shared hit=79
+ Planning:
+   Buffers: shared hit=754
+(1520 rows)
+
+ customer_id |   full_name   | total_ventas | monto_total
+-------------+---------------+--------------+-------------
+           1 | Cliente 00001 |           11 |      201.02
+          69 | Cliente 00069 |           10 |     3100.90
+         149 | Cliente 00149 |           10 |     3100.90
+         229 | Cliente 00229 |           10 |     3100.90
+         309 | Cliente 00309 |           10 |     3100.90
+         389 | Cliente 00389 |           10 |     3100.90
+         469 | Cliente 00469 |           10 |     3100.90
+         549 | Cliente 00549 |           10 |     3100.90
+         629 | Cliente 00629 |           10 |     3100.90
+         709 | Cliente 00709 |           10 |     3100.90
+(10 rows)

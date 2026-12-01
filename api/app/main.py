@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,6 +12,20 @@ from pydantic import BaseModel, Field
 
 DB_URL = os.environ["DATABASE_URL"]
 STATIC_HOME = Path(__file__).parent / "static" / "index.html"
+CUSTOMER_REPORT_HOME = Path(__file__).parent / "static" / "reporte-clientes.html"
+
+CUSTOMER_SALES_SQL = """
+SELECT c.customer_id, c.full_name,
+       COUNT(DISTINCT s.sale_id) AS total_ventas,
+       ROUND(SUM(si.quantity * si.unit_price)::numeric, 2) AS monto_total
+FROM customers AS c
+JOIN sales AS s ON s.customer_id = c.customer_id
+JOIN sale_items AS si
+  ON si.customer_id = s.customer_id
+ AND si.sale_id = s.sale_id
+GROUP BY c.customer_id, c.full_name
+ORDER BY total_ventas DESC, monto_total DESC, c.customer_id
+"""
 
 app = FastAPI(
     title="Ventas B1",
@@ -36,6 +51,11 @@ def connection() -> psycopg.Connection:
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse(STATIC_HOME)
+
+
+@app.get("/reporte-clientes", include_in_schema=False)
+def customer_report_page() -> FileResponse:
+    return FileResponse(CUSTOMER_REPORT_HOME)
 
 
 @app.get("/api/health")
@@ -166,6 +186,37 @@ def monthly_sales() -> list[dict]:
             """
         )
         return cur.fetchall()
+
+
+@app.get("/api/analytics/customer-sales")
+def customer_sales(limit: int = Query(default=10, ge=1, le=20)) -> dict:
+    """Group distributed sales and item rows into a top-customer report."""
+    limited_query = f"{CUSTOMER_SALES_SQL}\nLIMIT {int(limit)}"
+    with connection() as conn, conn.cursor() as cur:
+        cur.execute("SET citus.explain_all_tasks = on")
+        cur.execute(f"EXPLAIN (COSTS OFF, VERBOSE)\n{limited_query}")
+        plan_lines = [row["QUERY PLAN"] for row in cur.fetchall()]
+        plan_text = "\n".join(plan_lines)
+        task_match = re.search(r"Task Count:\s*(\d+)", plan_text)
+        workers = sorted(set(re.findall(r"Node: host=([^\s]+)", plan_text)))
+
+        cur.execute(limited_query)
+        rows = cur.fetchall()
+        cur.execute(
+            "SELECT p.colocationid AS colocation_id, count(s.shardid)::int AS shard_count "
+            "FROM pg_dist_partition AS p JOIN pg_dist_shard AS s "
+            "ON s.logicalrelid = p.logicalrelid "
+            "WHERE p.logicalrelid = 'sales'::regclass GROUP BY p.colocationid"
+        )
+        distribution = cur.fetchone()
+
+    return {
+        "rows": rows,
+        "task_count": int(task_match.group(1)) if task_match else 0,
+        "workers": workers,
+        "shard_count": distribution["shard_count"],
+        "colocation_id": distribution["colocation_id"],
+    }
 
 
 @app.get("/api/analytics/top-products")

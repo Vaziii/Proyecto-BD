@@ -68,6 +68,21 @@ Invoke-RestMethod http://localhost:8000/api/analytics/monthly
 
 La interfaz documenta y ejecuta los flujos principales. La documentación OpenAPI está en `/docs`. La red compartida de backend permite el intercambio de resultados intermedios en joins entre tablas que no comparten colocación.
 
+### Reporte distribuido por cliente
+
+El panel incluye el acceso **Reporte por cliente** (`/reporte-clientes`). La
+página ejecuta un `JOIN` entre `customers`, `sales` y `sale_items`, agrupa por
+cliente y muestra las tareas, workers y colocación observados por Citus. El
+endpoint equivalente es `GET /api/analytics/customer-sales?limit=10`.
+
+El SQL reproducible está en `db/05_reporte_ventas_por_cliente.sql`; los
+resultados de esta ejecución están en `evidence/salidas/` y las capturas
+ordenadas del paso a paso en `evidence/capturas/10_...` a `12_...`. La
+diapositiva individual para insertar en el deck está en
+`docs/Diapositiva_Consulta_Distribuida_B1_Final.pptx`, y el guion de exposición
+en `docs/Guion_Consulta_Distribuida_B1.md`. El deck de diez láminas se conserva
+intacto.
+
 ## Verificación de distribución y pruebas
 
 ```powershell
